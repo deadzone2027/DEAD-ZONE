@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn(){return request.auth != null;}
+    function isAdmin(){return signedIn() && request.auth.token.admin == true && exists(/databases/$(database)/documents/members/$(request.auth.uid)) && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == 'active' && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role in ['admin','owner'];}
+    function activeMember(){return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid)) && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == 'active';}
+    match /joinRequests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['ign','uid','whatsapp','status','createdAt']) && request.resource.data.ign is string && request.resource.data.ign.size() >= 2 && request.resource.data.ign.size() <= 40 && request.resource.data.uid is string && request.resource.data.uid.matches('^[0-9]{5,25}$') && request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() >= 7 && request.resource.data.whatsapp.size() <= 20 && request.resource.data.status == 'Pending' && request.resource.data.createdAt == request.time;
+      allow read,update,delete: if isAdmin();
+    }
+    match /userRegistrationRequests/{uid} { allow read: if isAdmin(); allow write: if false; }
+    match /members/{uid} { allow read: if isAdmin() || (activeMember() && (uid == request.auth.uid || resource.data.status == 'active')); allow write: if false; }
+    match /guildMessages/{id} {
+      allow read: if activeMember();
+      allow create: if activeMember() && request.resource.data.keys().hasOnly(['text','senderId','senderName','createdAt']) && request.resource.data.senderId == request.auth.uid && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000 && request.resource.data.createdAt == request.time;
+      allow update,delete: if isAdmin();
+    }
+    match /siteData/{id} { allow read: if id == 'weeklyTop3'; allow create,update: if isAdmin() && id == 'weeklyTop3' && request.resource.data.keys().hasOnly(['players','updatedAt']) && request.resource.data.players is list && request.resource.data.players.size() <= 3; allow delete: if isAdmin(); }
+    match /tournamentAds/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['title','details','photoUrl','storagePath','createdAt']) && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 90 && request.resource.data.details is string && request.resource.data.details.size() <= 1500 && request.resource.data.photoUrl is string && request.resource.data.storagePath is string && request.resource.data.createdAt == request.time;
+      allow update,delete: if isAdmin();
+    }
+    match /system/{id} { allow read,write: if false; }
+    match /{document=**} { allow read,write: if false; }
+  }
+}

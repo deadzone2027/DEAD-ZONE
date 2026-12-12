@@ -1,0 +1,422 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b12">
+
+  <title>Admin Control | DEAD ZONE</title>
+
+  <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+  <nav class="top">
+    <a href="index.html" class="brand">
+      <span>DZ</span> DEAD <b>ZONE</b>
+      <small>CONTROL</small>
+    </a>
+
+    <div class="top-actions">
+      <span id="adminIdentity"></span>
+      <button id="logoutBtn" type="button" hidden>
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- LOGIN SCREEN -->
+
+    <section id="loginScreen" class="login-card">
+
+      <span class="eyebrow">AUTHORIZED ACCESS</span>
+
+      <h1>ADMIN <em>LOGIN</em></h1>
+
+      <p>Sign in with an approved administrator account.</p>
+
+      <form id="loginForm">
+
+        <label for="adminEmail">Email</label>
+
+        <input
+          id="adminEmail"
+          type="email"
+          autocomplete="username"
+          required
+        >
+
+        <label for="adminPassword">Password</label>
+
+        <input
+          id="adminPassword"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button class="primary" id="loginButton" type="submit">
+          Sign in
+        </button>
+
+      </form>
+
+      <p id="loginMessage" class="message" role="status"></p>
+
+      <button
+        class="secondary"
+        id="ownerSetupBtn"
+        type="button"
+      >
+        First-time Owner Setup
+      </button>
+
+      <p class="tiny-note">
+        Use only with the verified permanent Owner Gmail account, once.
+      </p>
+
+      <a href="login.html">Member login</a>
+
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+
+    <section id="dashboard" hidden>
+
+      <header class="dash-head">
+
+        <div>
+          <span class="eyebrow">CONTROL CENTER</span>
+
+          <h1>Admin <em>Dashboard</em></h1>
+
+          <p id="roleLabel"></p>
+        </div>
+
+        <div class="owner-pill" id="ownerPill" hidden>
+          PERMANENT OWNER
+        </div>
+
+      </header>
+
+      <!-- STATISTICS -->
+
+      <div class="stats">
+
+        <article>
+          <small>USER REQUESTS</small>
+          <b id="userRequestCount">—</b>
+        </article>
+
+        <article>
+          <small>GUILD REQUESTS</small>
+          <b id="joinRequestCount">—</b>
+        </article>
+
+        <article>
+          <small>ACTIVE MEMBERS</small>
+          <b id="memberCount">—</b>
+        </article>
+
+      </div>
+
+      <!-- NAVIGATION TABS -->
+
+      <nav class="tabs">
+
+        <button
+          class="tab active"
+          type="button"
+          data-tab="userRequests"
+        >
+          User Requests
+        </button>
+
+        <button
+          class="tab"
+          type="button"
+          data-tab="joinRequests"
+        >
+          Guild Requests
+        </button>
+
+        <button
+          class="tab"
+          type="button"
+          data-tab="members"
+          hidden
+        >
+          Members & Admins
+        </button>
+
+        <button
+          class="tab"
+          type="button"
+          data-tab="events"
+        >
+          Events
+        </button>
+
+        <button
+          class="tab"
+          type="button"
+          data-tab="leaderboard"
+        >
+          Top 3
+        </button>
+
+      </nav>
+
+      <!-- USER REQUESTS -->
+
+      <section
+        class="panel tab-panel active"
+        id="userRequests"
+      >
+
+        <div class="panel-title">
+
+          <div>
+            <h2>User Registration Requests</h2>
+            <p>Verified email accounts waiting for approval.</p>
+          </div>
+
+          <button
+            class="refresh"
+            type="button"
+            data-refresh="user"
+          >
+            Refresh
+          </button>
+
+        </div>
+
+        <div
+          id="userRequestsList"
+          class="item-list"
+          aria-live="polite"
+        >
+          Loading...
+        </div>
+
+      </section>
+
+      <!-- GUILD REQUESTS -->
+
+      <section
+        class="panel tab-panel"
+        id="joinRequests"
+      >
+
+        <div class="panel-title">
+
+          <div>
+            <h2>Guild Join Requests</h2>
+            <p>Free Fire IGN, UID and contact requests.</p>
+          </div>
+
+          <button
+            class="refresh"
+            type="button"
+            data-refresh="join"
+          >
+            Refresh
+          </button>
+
+        </div>
+
+        <div
+          id="joinRequestsList"
+          class="item-list"
+          aria-live="polite"
+        >
+          Loading...
+        </div>
+
+      </section>
+
+      <!-- MEMBERS -->
+
+      <section
+        class="panel tab-panel"
+        id="members"
+      >
+
+        <div class="panel-title">
+
+          <div>
+            <h2>Members & Admins</h2>
+            <p>Owner account cannot be changed by another admin.</p>
+          </div>
+
+          <button
+            class="refresh"
+            type="button"
+            data-refresh="members"
+          >
+            Refresh
+          </button>
+
+        </div>
+
+        <div
+          id="membersList"
+          class="item-list"
+        >
+          Loading...
+        </div>
+
+      </section>
+
+      <!-- EVENTS -->
+
+      <section
+        class="panel tab-panel"
+        id="events"
+      >
+
+        <div class="panel-title">
+
+          <div>
+            <h2>Publish Event</h2>
+            <p>Upload a tournament banner and announcement.</p>
+          </div>
+
+        </div>
+
+        <form id="adForm" class="form-grid">
+
+          <label>
+            Event title
+
+            <input
+              id="adTitle"
+              maxlength="90"
+              required
+              placeholder="Tournament title"
+            >
+          </label>
+
+          <label class="span2">
+            Details
+
+            <textarea
+              id="adDetails"
+              maxlength="1500"
+              required
+              placeholder="Event details..."
+            ></textarea>
+          </label>
+
+          <label class="span2">
+            Banner image
+
+            <input
+              id="adImage"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              required
+            >
+          </label>
+
+          <button
+            class="primary"
+            id="publishButton"
+            type="submit"
+          >
+            Upload & Publish
+          </button>
+
+        </form>
+
+        <p id="adMessage" class="message" role="status"></p>
+
+        <div id="adsList" class="item-list"></div>
+
+      </section>
+
+      <!-- WEEKLY TOP 3 -->
+
+      <section
+        class="panel tab-panel"
+        id="leaderboard"
+      >
+
+        <div class="panel-title">
+
+          <div>
+            <h2>Weekly Top 3 Players</h2>
+            <p>Update the public leaderboard.</p>
+          </div>
+
+        </div>
+
+        <form id="topForm" class="top-grid">
+
+          <div>
+            <b>Rank #1</b>
+
+            <input id="p1name" placeholder="IGN" required>
+            <input id="p1uid" placeholder="UID" required>
+
+            <input
+              id="p1points"
+              type="number"
+              min="0"
+              placeholder="Points"
+              required
+            >
+          </div>
+
+          <div>
+            <b>Rank #2</b>
+
+            <input id="p2name" placeholder="IGN" required>
+            <input id="p2uid" placeholder="UID" required>
+
+            <input
+              id="p2points"
+              type="number"
+              min="0"
+              placeholder="Points"
+              required
+            >
+          </div>
+
+          <div>
+            <b>Rank #3</b>
+
+            <input id="p3name" placeholder="IGN" required>
+            <input id="p3uid" placeholder="UID" required>
+
+            <input
+              id="p3points"
+              type="number"
+              min="0"
+              placeholder="Points"
+              required
+            >
+          </div>
+
+          <button class="primary" type="submit">
+            Save Top 3
+          </button>
+
+        </form>
+
+        <p id="topMessage" class="message" role="status"></p>
+
+      </section>
+
+    </section>
+
+  </main>
+
+  <script type="module" src="admin.js"></script>
+
+</body>
+</html>
